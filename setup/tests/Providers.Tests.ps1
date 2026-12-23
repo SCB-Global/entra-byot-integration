@@ -334,6 +334,16 @@ try {
             }
         }
 
+        $profile = Read-EppJson (Join-Path $SetupDirectory 'providers' 'soprano.json')
+        foreach ($region in @('global', 'eu')) { $profile.deployment.routes[$region].Remove('voiceEndpoint') }
+        $smsOnly = ConvertTo-EppProviderSettings -Profile $profile -Id soprano -DisplayName Soprano -EndpointRegion global -NonInteractive
+        Assert ($smsOnly.Settings.EPP_PROVIDER_SMS_ENDPOINT -ceq $profile.deployment.routes.global.smsEndpoint -and
+            $smsOnly.Settings.EPP_PROVIDER_VOICE_ENDPOINT -ceq '') 'A route without voiceEndpoint must configure SMS only.'
+        $profile.deployment.routes.global.Remove('smsEndpoint')
+        Assert-Throws {
+            ConvertTo-EppProviderSettings -Profile $profile -Id soprano -DisplayName Soprano -EndpointRegion global -NonInteractive
+        } 'deployment\.routes\.global\.smsEndpoint'
+
         $tokens = $null
         $parseErrors = $null
         $launcher = [Management.Automation.Language.Parser]::ParseFile(
@@ -458,6 +468,12 @@ try {
         foreach ($method in @('Sms', 'Voice')) {
             Assert ($result.Contains("https://graph.microsoft.com/beta/policies/authenticationMethodsPolicy/authenticationMethodConfigurations/$method")) 'The handoff must show both policy targets.'
         }
+        $script:Messages.Clear()
+        Show-EppDeploymentResult -Inputs $inputs -Names $names -ProviderConfiguration $smsOnly `
+            -EndpointUrl 'https://unit.azurewebsites.net/api/SendOtp' -ResultPath (Join-Path $Directory 'deployment.json')
+        $smsOnlyResult = $script:Messages -join "`n"
+        Assert ($smsOnlyResult.Contains('authenticationMethodConfigurations/Sms') -and
+            -not $smsOnlyResult.Contains('authenticationMethodConfigurations/Voice')) 'An SMS-only handoff must not link the voice policy.'
         Assert ($result.Contains('each channel you intend to enable')) 'Policy activation must remain an explicit per-channel choice.'
         Assert ($result.Contains('did not change the External Phone Provider policy')) 'Setup must not claim policy activation.'
         Assert ($script:Highlights -contains 'IMPORTANT: Save this output. The endpoint URL and Application (client) ID are required for policy updates.') 'Highlight the save-output reminder in yellow.'

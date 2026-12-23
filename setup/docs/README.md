@@ -407,7 +407,7 @@ Open the timestamped `deployment-*.json` in `epp-output`. Keep it in restricted 
 | `resources` | Azure resource names |
 | `provider`, `endpointRegion`, `tenantRegionScope` | Selected provider and detected routing scope |
 | `providerTenantId`, `accessTokenScopeTenant` | Security Store tenant and OAuth token tenant |
-| `providerSmsEndpoint`, `providerVoiceEndpoint` | Outbound channel URLs |
+| `providerSmsEndpoint`, `providerVoiceEndpoint` | Outbound channel URLs. The voice URL is empty for an SMS-only provider |
 | `endpointUrl`, `identifierUri` | Endpoint and application identifier for testing and activation |
 | `encryptionKeyId`, `certificateThumbprint`, `certificateId`, `certificateSecretId` | Encryption credential and exact certificate/secret versions |
 | `certificateExpiresUtc`, `certificateRenewal` | Expiration and manual renewal requirement |

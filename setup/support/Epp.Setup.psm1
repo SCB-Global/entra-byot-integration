@@ -349,7 +349,10 @@ function ConvertTo-EppProviderSettings {
             $issues.Add("deployment.routes.$regionId is missing")
             continue
         }
-        foreach ($endpointName in @('smsEndpoint', 'voiceEndpoint')) {
+        # A route without voiceEndpoint is SMS only. A present but empty value is still rejected.
+        $endpointNames = @('smsEndpoint')
+        if ($route.Contains('voiceEndpoint')) { $endpointNames += 'voiceEndpoint' }
+        foreach ($endpointName in $endpointNames) {
             try { Assert-EppHttpsUrl $route[$endpointName] }
             catch { $issues.Add("deployment.routes.$regionId.$endpointName must be a public HTTPS endpoint") }
         }
@@ -1630,7 +1633,8 @@ function Show-EppPlan {
     Write-Host "Language:     $($Inputs.Platform)"
     Write-Host "Service plan: $($Inputs.ServicePlan)"
     Write-Host "Provider:     $($ProviderConfiguration.DisplayName)"
-    Write-Host 'Channels:     SMS and voice (selected by each request)'
+    $voiceEndpoint = $ProviderConfiguration.Settings['EPP_PROVIDER_VOICE_ENDPOINT']
+    Write-Host "Channels:     $(if ($voiceEndpoint) { 'SMS and voice (selected by each request)' } else { 'SMS only' })"
     if ($Inputs['TenantRegionScope']) { Write-Host "Tenant replication scope: $($Inputs.TenantRegionScope)" }
     $providerRoute = if ($ProviderConfiguration.EndpointRegion -eq 'eu') { 'EU' } else { 'Global' }
     Write-Host "Provider route: $providerRoute"
@@ -1642,8 +1646,10 @@ function Show-EppPlan {
         Write-Host 'Existing allowed provider tenants are preserved; selecting a provider does not configure multi-provider runtime fallback.'
     }
     Write-Host "SMS endpoint: $($ProviderConfiguration.Settings.EPP_PROVIDER_SMS_ENDPOINT)"
-    Write-Host "Voice endpoint: $($ProviderConfiguration.Settings.EPP_PROVIDER_VOICE_ENDPOINT)"
-    Write-Host 'Per-channel routing requires a Function package that reads EPP_PROVIDER_SMS_ENDPOINT and EPP_PROVIDER_VOICE_ENDPOINT.' -ForegroundColor Yellow
+    if ($voiceEndpoint) {
+        Write-Host "Voice endpoint: $voiceEndpoint"
+        Write-Host 'Per-channel routing requires a Function package that reads EPP_PROVIDER_SMS_ENDPOINT and EPP_PROVIDER_VOICE_ENDPOINT.' -ForegroundColor Yellow
+    }
     if ($ProviderConfiguration.AuthenticationMode -eq 'oauth') {
         Write-Host "Access-token tenant: $($ProviderConfiguration.AccessTokenScopeTenant)"
         Write-Host "Provider API: $($ProviderConfiguration.Settings.EPP_PROVIDER_APP_ID) / $($ProviderConfiguration.Settings.EPP_PROVIDER_SCOPE)"
@@ -1825,7 +1831,9 @@ function Show-EppDeploymentResult {
 
     Write-Host "`nNext steps" -ForegroundColor Cyan
     Write-Host 'After validating each channel you intend to enable, update its External Phone Provider policy in Microsoft Graph:'
-    foreach ($authenticationMethod in @('Sms', 'Voice')) {
+    $authenticationMethods = @('Sms')
+    if ($ProviderConfiguration.Settings['EPP_PROVIDER_VOICE_ENDPOINT']) { $authenticationMethods += 'Voice' }
+    foreach ($authenticationMethod in $authenticationMethods) {
         Write-Host "   ${authenticationMethod}: " -NoNewline
         Write-Host "https://graph.microsoft.com/beta/policies/authenticationMethodsPolicy/authenticationMethodConfigurations/$authenticationMethod" -ForegroundColor Yellow
     }

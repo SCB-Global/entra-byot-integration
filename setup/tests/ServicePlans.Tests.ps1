@@ -160,6 +160,13 @@ try {
             $plan.Contains("Access-token tenant: $($provider.AccessTokenScopeTenant)")) 'Approval must disclose the two distinct provider tenants.'
         Assert ($plan.Contains('Telesign OAuth: add a federated credential') -and
             -not $plan.Contains('Soprano OAuth')) 'Federation guidance must identify the selected OAuth provider.'
+        $voiceEndpoint = $provider.Settings.EPP_PROVIDER_VOICE_ENDPOINT
+        $provider.Settings.EPP_PROVIDER_VOICE_ENDPOINT = ''
+        $script:Messages.Clear()
+        Show-EppPlan -Inputs $inputs -Names $names -ProviderConfiguration $provider -Context $context
+        $plan = $script:Messages -join "`n"
+        Assert ($plan -match 'Channels:\s+SMS only' -and -not $plan.Contains('Voice endpoint:')) 'The approval must show an SMS-only provider as SMS only.'
+        $provider.Settings.EPP_PROVIDER_VOICE_ENDPOINT = $voiceEndpoint
         $inputs.ServicePlan = 'FC1'
         $script:Regions = '[{"name":"East US"}]'
         Assert-Throws { Assert-EppServicePlanLocation -Inputs $inputs } 'FC1 is unavailable'

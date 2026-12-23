@@ -144,7 +144,7 @@ Guided setup supplies these values. For local or manual deployment, start with
 | `EPP_PROVIDER_NAME` | Registered adapter ID: bundled `infobip`, `soprano`, `telesign`, or a provider-fork adapter |
 | `EPP_PROVIDER_AUTH_MODE` | `oauth` or `apiKey`, matching the adapter |
 | `EPP_PROVIDER_SMS_ENDPOINT` | Complete HTTPS SMS URL from the selected provider profile |
-| `EPP_PROVIDER_VOICE_ENDPOINT` | Complete HTTPS voice URL from the selected provider profile |
+| `EPP_PROVIDER_VOICE_ENDPOINT` | Complete HTTPS voice URL from the selected provider profile; empty for an SMS-only provider |
 | `EPP_PROVIDER_TENANT_ID` | OAuth provider token-issuing tenant; omitted for tenant-less API-key providers |
 | `EPP_PROVIDER_SCOPE` | OAuth provider API scope ending in `/.default` |
 | `EPP_OUTBOUND_CLIENT_ID` | OAuth customer application client ID used for token exchange |

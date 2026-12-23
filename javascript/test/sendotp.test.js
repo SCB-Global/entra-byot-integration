@@ -929,3 +929,37 @@ test('fixed logging excludes bodies, secrets, query strings, descriptions and ex
     assert.equal(event('request_failed'), undefined);
     assert.doesNotMatch(JSON.stringify(records), /PRIVATE|918273|15551234567/);
 });
+
+test('scb delivers live SMS, skips evaluation and never sends voice', async () => {
+    process.env.EPP_PROVIDER_NAME = 'scb';
+    delete process.env.EPP_PROVIDER_VOICE_ENDPOINT;
+    fetchMock.mock.mockImplementation(async () => ({
+        ok: true, status: 200, text: async () => JSON.stringify({ status: 'accepted', id: 'usage-id' }),
+    }));
+
+    const evaluation = await invoke(await envelope({ mode: 2 }));
+    assert.equal(evaluation.status, 200);
+    failure(await invoke(await envelope({ channel: 2 })), 502);
+    assert.equal(getToken.mock.callCount(), 0);
+    assert.equal(fetchMock.mock.callCount(), 0);
+
+    const live = await invoke(await envelope());
+    assert.equal(live.status, 200);
+    assert.equal(live.jsonBody.nonce, baseDelivery.nonce);
+    assert.equal(fetchMock.mock.callCount(), 1);
+    assert.equal(JSON.parse(fetchMock.mock.calls[0].arguments[1].body).text, baseDelivery.message);
+});
+
+test('scb blocks and throttling reach Entra without a nonce or retry', async () => {
+    process.env.EPP_PROVIDER_NAME = 'scb';
+    for (const [providerStatus, status] of [['blocked', 422], ['throttled', 429]]) {
+        fetchMock.mock.resetCalls();
+        fetchMock.mock.mockImplementation(async () => ({
+            ok: false, status, text: async () => JSON.stringify({ status: providerStatus }),
+        }));
+        const result = await invoke(await envelope());
+        assert.equal(result.status, status);
+        assert.equal(result.jsonBody.nonce, undefined);
+        assert.equal(fetchMock.mock.callCount(), 1);
+    }
+});

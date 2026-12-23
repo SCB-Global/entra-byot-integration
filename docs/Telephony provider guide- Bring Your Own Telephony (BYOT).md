@@ -101,7 +101,7 @@ The provider profile is a JSON file that setup reads to deploy and configure you
 | `tenantId` | The ID of **your** Microsoft Entra tenant, the one that issues tokens for your API. If tokens come from a different tenant, add `AccessTokenScopeTenant` with that tenant's ID. Setup uses it instead of `tenantId`. |
 | `languages` | Only the runtimes you implemented: `javascript`, `python`, and/or `dotnet`. Setup won't offer the others to customers. |
 | `supportedEndpointRegions` | `["global"]`, `["eu"]`, or both. Add a matching entry under `routes` for each one. Setup detects each customer's route from their tenant. If you don't support that route, setup **rejects** the customer rather than redirecting them to another route. |
-| `smsEndpoint`, `voiceEndpoint` | Complete HTTPS URLs for each channel. They can't contain credentials or fragments. Redirects aren't followed. |
+| `smsEndpoint`, `voiceEndpoint` | Complete HTTPS URLs for each channel. They can't contain credentials or fragments. Redirects aren't followed. Leave out `voiceEndpoint` for an SMS-only provider. |
 | `appId`, `scope` | Your API's application ID and scope from step 2. The scope must match your API's exposed audience and end in `/.default`. |
 | `timeoutMilliseconds` | How long the Function waits for your API. The default is 1500 and the maximum is 2500. Microsoft Entra ID waits only a short time, so keep your API fast. |
 | `retryIntervalSeconds` | Retry guidance that setup records for handoff. The runtime makes at most one send attempt per request. |
