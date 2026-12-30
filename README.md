@@ -1,3 +1,5 @@
+<img src="docs/images/scb-header.gif" width="100%" alt="SCB Global: a sign-in code goes from Microsoft Entra to your Azure Function, then SCB OPTO T, then arrives on a phone by SMS">
+
 # SCB SMS for Microsoft Entra
 
 Deliver Microsoft Entra sign-in codes by SMS through SCB, using Microsoft's Bring Your Own Telephony (BYOT).
