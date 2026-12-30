@@ -4,17 +4,29 @@ Deliver Microsoft Entra sign-in codes by SMS through SCB, using Microsoft's Brin
 
 You run a small Azure Function in your own Azure subscription. It passes each code to SCB, and SCB sends the SMS.
 
-> **Status:** in preparation. SCB cannot be selected in the installer yet. SCB will confirm when the first release is ready.
+> **Status:** in testing. Do not use it in production until SCB confirms the first release.
 
 ## How it works
 
+```text
+Microsoft Entra -> your Azure Function -> SCB -> carrier -> phone
+```
+
 1. A user signs in, and Microsoft Entra creates a code.
-2. Microsoft Entra sends the encrypted request to your Azure Function.
-3. The Function decrypts it and calls SCB over HTTPS.
-4. SCB sends the SMS.
+2. Microsoft Entra sends the code, encrypted, to the Function in your Azure subscription.
+3. The Function decrypts it and calls SCB over HTTPS. It signs in with a managed identity, so there is no SCB password or key to store.
+4. SCB checks that your application is authorized and within its limits, then sends the SMS.
 5. The user enters the code, and Microsoft Entra checks it.
 
-SCB supports **SMS only**. Voice requests are refused. The Function never creates or checks codes.
+| Part | Runs in | Managed by |
+| --- | --- | --- |
+| Function, managed identity and decryption key | Your Azure subscription | You |
+| SMS delivery, sender number and limits | SCB | SCB |
+| Creating and checking codes | Microsoft Entra | Microsoft |
+
+You run the installer once. It downloads its files from this repository and deploys the Function. After that, the Function does not use GitHub. To update it, run the installer again with the new version from SCB.
+
+SCB supports **SMS only**. Voice requests are refused.
 
 ## Before you start
 
@@ -45,9 +57,9 @@ Setup shows the full plan and changes nothing until you approve it.
 ## After installing
 
 1. Send SCB your **tenant ID** and **application (client) ID** from the setup summary.
-2. SCB authorizes your application and links it to your account.
-3. Test in evaluation mode, then send one SMS to an approved number.
-4. Turn it on in your Microsoft Entra authentication policy. Setup does not do this for you.
+2. SCB authorizes your application, links it to your account and confirms when it is ready.
+3. Turn on BYOT for SMS in your Microsoft Entra authentication policy, in evaluation mode. Setup does not do this for you. Evaluation checks the connection without sending through SCB.
+4. Switch to live mode and send one code to an approved number before you add more users.
 
 See Microsoft's [BYOT setup guide](docs/Set%20up%20SMS%20and%20voice%20with%20your%20own%20telephony%20provider%20by%20using%20APIs%20-%20BYOT.md) for the policy steps.
 
