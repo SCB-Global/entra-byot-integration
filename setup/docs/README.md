@@ -6,7 +6,7 @@ Use the [deployment guide](../../docs/GETTING-STARTED.md) for your first deploym
 This reference covers permissions, configuration, repeatable deployments, and maintenance.
 Use the [documentation index](../../docs/README.md) to choose between guides.
 Provider-owned forks use this same launcher; see
-[Telephony provider guide (BYOT)](../../docs/Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md).
+[Telephony provider guide (BYOT)](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/docs/Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md).
 
 | Task | Section |
 | --- | --- |
@@ -89,23 +89,26 @@ a dedicated application. Coordinate certificate continuity when sharing an appli
 Download the launcher into a private working folder:
 
 ```powershell
+$repository = 'SCB-Global/entra-byot-integration'
+$revision   = '<commit-id>'
+
 Invoke-WebRequest `
-    -Uri 'https://raw.githubusercontent.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/main/setup/Setup-Epp.ps1' `
+    -Uri "https://raw.githubusercontent.com/$repository/$revision/setup/Setup-Epp.ps1" `
     -OutFile .\Setup-Epp.ps1
 ```
 
 Review it, then run:
 
 ```powershell
-.\Setup-Epp.ps1
+.\Setup-Epp.ps1 -SourceRepository $repository -SourceRef $revision `
+    -Provider scb -Language javascript -PackagePath '<package-url>'
 ```
 
 1. Select the customer tenant and subscription.
 2. Choose **Create a new application**. For a rerun, select the existing application or enter its client ID.
 3. Choose an Azure region. Setup detects the tenant's EU or Global provider route.
-4. Enter or confirm the provider name: **Infobip**, **SCB**, **Soprano**, or **Telesign**.
-5. Choose the hosting plan and resource prefix. JavaScript is the default runtime; use
-   `-Language csharp` or `-Language python` to change it.
+4. Enter or confirm the provider name: **SCB**.
+5. Choose the hosting plan and resource prefix. SCB supports the JavaScript runtime.
 6. Review [certificate handling](#encryption-certificate-selection) if the app has existing keys.
 7. Review the complete plan. Enter **Yes** or **Y** to deploy; **No**, **N**, or Enter cancels.
 
@@ -349,7 +352,7 @@ For provider-fork profiles using API keys, setup never asks for credentials. Aft
 it creates disabled placeholders only for missing credential secrets and preserves existing
 versions without reading their values. Upload new enabled versions with real credentials in
 the reported Key Vault after setup; never enable the dummy values.
-See [API-key credential handoff](../../docs/Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md#appendix-a-alternative-api-key-authentication).
+See [API-key credential handoff](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/docs/Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md#appendix-a-alternative-api-key-authentication).
 
 ## Source versioning
 
@@ -357,13 +360,13 @@ Defaults are `-SourceRepository Azure-Samples/ExternalPhoneProvider-AzureFunctio
 `-SourceRef main`. Setup resolves one commit for its supporting scripts, Bicep templates,
 catalogs, and profiles.
 
-Packages come from stable [GitHub releases](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/releases):
+For SCB, always pass `-SourceRepository`, `-SourceRef` and `-PackagePath` with the values SCB supplies.
+
+Without `-PackagePath`, setup looks for a stable GitHub release in the source repository:
 
 | Runtime | Tag format |
 | --- | --- |
 | JavaScript | `epp-packages-<run>-<attempt>-javascript` |
-| C# | `epp-packages-<run>-<attempt>-dotnet` |
-| Python | `epp-packages-<run>-<attempt>-python` |
 
 Each release contains `released-package.zip` and `SHA256SUMS.txt`. Setup verifies the ZIP
 against the checksum from the same release.
@@ -419,7 +422,6 @@ Open the timestamped `deployment-*.json` in `epp-output`. Keep it in restricted 
 | `source`, `packageUrl`, `sourcePackageSha256` | Resolved setup-source URL, downloaded package URL, and verified source-package hash |
 | `policyChanged` | `false`; activate policy after endpoint validation |
 
-C# is recorded as `csharp` in the summary and uses `dotnet` package tags.
 The deployment summary confirms setup completion. Verify
 [provider authorization and delivery](../../docs/ONBOARDING.md#validate-the-deployed-endpoint)
 before activation.

@@ -14,17 +14,15 @@
 ## Understand and develop
 
 - [Technical reference](../TECHNICAL.md)
-- [Infobip, Soprano, and Telesign](../TECHNICAL.md#built-in-providers)
+- [Built-in providers](../TECHNICAL.md#built-in-providers)
 - [Send OTP API](CONTRACT.md)
 - [JavaScript implementation](../javascript/README.md)
-- [C# implementation](../dotnet/README.md)
-- [Python implementation](../python/README.md)
-- [Telephony provider guide (BYOT)](Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md)
+- [Microsoft: telephony provider guide (BYOT)](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/docs/Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md)
 
 ## Advanced deployment
 
-- [Multi-region resiliency](MULTI-REGION-RESILIENCY.md)
-- [Multiple phone providers](MULTI-PROVIDER-IMPLEMENTATION.md)
+- [Microsoft: multi-region resiliency](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/docs/MULTI-REGION-RESILIENCY.md)
+- [Microsoft: multiple phone providers](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/docs/MULTI-PROVIDER-IMPLEMENTATION.md)
 
 ## Operate
 
@@ -39,4 +37,4 @@
 
 - [Provider access and support](ONBOARDING.md#before-deployment)
 - [Troubleshooting and safe diagnostic evidence](../setup/docs/Troubleshooting.md#after-deployment-triage)
-- [Report a sample issue](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/issues)
+- [Report an issue](https://github.com/SCB-Global/entra-byot-integration/issues)

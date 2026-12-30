@@ -2,11 +2,11 @@
 
 **Audience:** Customers deploying a telephony provider's published Bring Your Own Telephony (BYOT) integration in their own Azure subscription.
 
-> **Are you a telephony provider building an integration?** Use the [Telephony provider guide: Bring Your Own Telephony (BYOT)](Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md) instead.
+> **Are you a telephony provider building an integration?** Use the [Telephony provider guide: Bring Your Own Telephony (BYOT)](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/docs/Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md) instead.
 
 Choose Your Own Telephony Provider (CYOT) is the recommended option for SMS and voice authentication. Use a supported CYOT provider whenever it meets your organization's needs. For setup instructions, see [Set up SMS and voice with a CYOT provider](https://learn.microsoft.com/en-us/entra/identity/authentication/choose-your-own-telephony-set-up). Use Bring Your Own Telephony (BYOT) only when regulatory, compliance, or other specific requirements call for a provider outside the supported CYOT offerings. With BYOT, you set up an account directly with your provider, deploy the provider's published integration in your Azure subscription, and configure Microsoft Entra to route SMS or voice authentication through your provider.
 
-**Important:** Before following this guide, obtain a ready-to-deploy integration package containing an adapter for your telephony provider, along with its setup instructions. Your provider can use the [Telephony provider guide: Bring Your Own Telephony (BYOT)](Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md) to prepare the integration.
+**Important:** Before following this guide, obtain a ready-to-deploy integration package containing an adapter for your telephony provider, along with its setup instructions. Your provider can use the [Telephony provider guide: Bring Your Own Telephony (BYOT)](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/docs/Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md) to prepare the integration.
 
 This article walks you through the end-to-end setup, including setting up your provider account, deploying the integration, configuring the authentication method policy, and testing the experience before moving to production.
 
@@ -54,7 +54,7 @@ Use accounts with the following permissions:
 
 4. Continue to step 2 to deploy the integration.
 
-**Important:** Use your provider's published integration package and the setup values supplied with it. You don't need to build an adapter. Your provider follows the [Telephony provider guide: Bring Your Own Telephony (BYOT)](Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md) to build and publish the integration.
+**Important:** Use your provider's published integration package and the setup values supplied with it. You don't need to build an adapter. Your provider follows the [Telephony provider guide: Bring Your Own Telephony (BYOT)](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/docs/Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md) to build and publish the integration.
 
 ## Step 2: Deploy the integration
 
@@ -287,4 +287,4 @@ See [Monitor and troubleshoot your own telephony provider](https://learn.microso
 
 - [Plan for resiliency and high availability](https://learn.microsoft.com/entra/identity/authentication/choose-your-own-telephony-reliability).
 
-- For telephony providers building an integration: [Telephony provider guide: Bring Your Own Telephony (BYOT)](Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md).
+- For telephony providers building an integration: [Telephony provider guide: Bring Your Own Telephony (BYOT)](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/docs/Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md).

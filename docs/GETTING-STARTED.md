@@ -2,8 +2,8 @@
 
 [Documentation](README.md) | [Setup reference](../setup/docs/README.md) | [Troubleshooting](../setup/docs/Troubleshooting.md)
 
-Deploy one Azure Function endpoint that connects Microsoft Entra ID to **Infobip, Soprano, or
-Telesign** for SMS and voice. Complete these four steps in a test environment before live use.
+Deploy one Azure Function endpoint that connects Microsoft Entra ID to **SCB** for SMS.
+Complete these four steps in a test environment before live use.
 
 ## 1. Get ready
 
@@ -27,22 +27,24 @@ Setup can install Bicep after confirmation.
 ## 2. Download and run the setup script
 
 First confirm the [required access and tools](#1-get-ready).
-Open PowerShell in a private working folder and download the launcher:
+Open PowerShell in a private working folder and download the launcher. SCB supplies the commit ID and package URL:
 
 ```powershell
+$repository = 'SCB-Global/entra-byot-integration'
+$revision   = '<commit-id>'
+
 Invoke-WebRequest `
-    -Uri 'https://raw.githubusercontent.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/main/setup/Setup-Epp.ps1' `
+    -Uri "https://raw.githubusercontent.com/$repository/$revision/setup/Setup-Epp.ps1" `
     -OutFile .\Setup-Epp.ps1
 ```
 
 Review the downloaded script, then run it:
 
 ```powershell
-.\Setup-Epp.ps1
+.\Setup-Epp.ps1 -SourceRepository $repository -SourceRef $revision `
+    -Provider scb -Language javascript -PackagePath '<package-url>'
 ```
 
-JavaScript is the default. To choose another runtime, use
-`.\Setup-Epp.ps1 -Language csharp` or `.\Setup-Epp.ps1 -Language python`.
 On a shared workstation, add `-ForceAuthentication` for a fresh sign-in.
 
 ![Illustrative PowerShell session downloading, reviewing, and starting Setup-Epp.ps1](images/onboarding/cloud-shell-run-setup.png)
@@ -54,12 +56,12 @@ Complete the prompts:
 | Tenant and subscription | Select the customer environment prepared in Step 1. |
 | Application | Choose **Create a new application** and accept **EPP Application** or enter your own name. For a rerun, select the existing application. |
 | Azure region | Choose an available region that meets your organization's requirements. EU tenants receive EU Data Boundary recommendations. |
-| Provider | Enter **Infobip**, **SCB**, **Soprano**, or **Telesign**. |
+| Provider | **SCB**, already selected by `-Provider scb`. |
 | Hosting plan | **FC1** is the default and can scale to zero. **EP1** maintains paid warm capacity. See [plan details](../setup/docs/README.md#service-plan-selection). |
 | Resource prefix | Use 2-8 lowercase letters or digits, starting with a letter. The default is `epp`. |
 
-Setup detects **EU or Global provider routing** from the tenant and configures both channels.
-It downloads the runtime's release package and verifies its checksum.
+Setup detects **EU or Global provider routing** from the tenant and configures SMS.
+It deploys the package from `-PackagePath`.
 
 ![Example selections using Telesign, tenant-detected Global routing, JavaScript, FC1, and a contoso prefix](images/onboarding/cloud-shell-choose-options.png)
 

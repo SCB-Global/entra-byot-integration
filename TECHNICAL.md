@@ -2,24 +2,22 @@
 
 [Documentation](docs/README.md) | [Deployment guide](docs/GETTING-STARTED.md) | [Send OTP API](docs/CONTRACT.md)
 
-This reference describes the shipped runtimes, packages, settings, and provider adapters.
+This reference describes the JavaScript runtime, package, settings, and provider adapters.
 
 ## Implementations
 
 | Runtime | Azure target | Guide |
 | --- | --- | --- |
 | JavaScript | Node.js 24, Functions v4 | [JavaScript](javascript/README.md) |
-| C# | .NET 10 isolated worker, Functions v4 | [C#](dotnet/README.md) |
-| Python | Python 3.11, Functions v4 | [Python](python/README.md) |
 
-Guided setup uses one runtime and one provider per Function App. Each deployment supports SMS and voice.
+Guided setup uses one provider per Function App. SCB supports SMS only.
 
-For advanced deployment scenarios, follow the [multi-region resiliency guide](docs/MULTI-REGION-RESILIENCY.md)
-or [multi-provider guide](docs/MULTI-PROVIDER-IMPLEMENTATION.md).
+For advanced deployment scenarios, follow the [multi-region resiliency guide](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/docs/MULTI-REGION-RESILIENCY.md)
+or [multi-provider guide](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/docs/MULTI-PROVIDER-IMPLEMENTATION.md).
 
 ## Single-region architecture
 
-See the [architecture diagram](README.md#architecture).
+See the [architecture diagram](docs/images/single-region-architecture.svg).
 Microsoft Entra ID sends an authenticated, encrypted request. Easy Auth validates the caller
 before the Function validates and decrypts the request.
 
@@ -36,38 +34,31 @@ reference. See [setup details](setup/docs/README.md).
 
 ## Download a Function ZIP
 
-Guided setup downloads and publishes the package automatically.
-For manual deployment, select a stable language release from
-[GitHub Releases](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/releases):
+Guided setup deploys the package given in `-PackagePath`.
+For manual deployment, use the release SCB supplies:
 
 | Runtime | Release tag | Package contents |
 | --- | --- | --- |
 | JavaScript | `epp-packages-<run>-<attempt>-javascript` | Application and production dependencies |
-| C# | `epp-packages-<run>-<attempt>-dotnet` | Framework-dependent .NET 10 Linux x64 output, Function metadata, and extensions |
-| Python | `epp-packages-<run>-<attempt>-python` | Application and Linux x64 dependencies in `.python_packages/lib/site-packages` |
 
-Every language release contains `released-package.zip` and `SHA256SUMS.txt`.
+Every release contains `released-package.zip` and `SHA256SUMS.txt`.
 Verify the ZIP against the checksum from that same release, then deploy it with the matching
 runtime, [settings](#configure-environment-variables), and
 [Easy Auth configuration](docs/ONBOARDING.md#manual-deployment-trust-checklist).
 
-Successful package builds on `main` publish one release per language.
+Successful package builds on `main` publish a release when GitHub Actions is enabled.
 Pull request builds publish workflow artifacts. Each archive contains `host.json` at its root.
 
 ## Build ZIPs locally
 
-Run the selected script from the repository root:
+Run the script from the repository root:
 
 | Runtime | Prerequisites | Command | Output |
 | --- | --- | --- | --- |
 | JavaScript | PowerShell 7+, Node.js 24, npm | `.\package-javascript.ps1` | `artifacts/javascript/released-package.zip` |
-| C# | PowerShell 7+, .NET 10 SDK | `.\package-dotnet.ps1` | `artifacts/dotnet/released-package.zip` |
-| Python | Linux x64, PowerShell 7+, Python 3.11, pip | `.\package-python.ps1` | `artifacts/python/released-package.zip` |
 
-The scripts need access to the corresponding package registry.
-JavaScript installs production dependencies from its lockfile in a temporary directory.
-C# publishes for `linux-x64` with `--self-contained false -p:UseAppHost=false`.
-Python bundles binary wheels for `manylinux2014_x86_64`; build it on Linux with Python 3.11.
+The script needs access to the npm registry.
+It installs production dependencies from the lockfile in a temporary directory.
 
 Existing archives are protected from overwrite. Specify a new output path for another build:
 
@@ -75,7 +66,7 @@ Existing archives are protected from overwrite. Specify a new output path for an
 .\package-javascript.ps1 -OutputPath .\artifacts\javascript-v2\released-package.zip
 ```
 
-`-OutputPath` is supported by all three scripts. Inspect custom packages to keep local settings,
+Inspect custom packages to keep local settings,
 private keys, and credentials out of the archive.
 
 ## HTTP implementation details
@@ -105,10 +96,10 @@ fields it uses. Risk data is excluded from logs and responses.
 
 | Behavior | Runtime detail |
 | --- | --- |
-| JSON parsing | JavaScript and Python parse in the handler. C# binds `EntraSendOtpPayload` before the handler, so binding failures can have a host-generated response. |
-| Channel and mode | Use the documented numbers or names. C# also accepts numeric strings. |
-| `ttlSeconds` | Use a positive JSON integer. JavaScript normalizes numeric forms such as `60.0`; Python and C# reject them. C# treats `null` as omitted. |
-| Trace identifiers | JavaScript preserves request/header correlation values for dispatch. Python and C# sanitize them. Application logs use allowlisted identifiers. |
+| JSON parsing | Parsed in the handler. |
+| Channel and mode | Use the documented numbers or names. |
+| `ttlSeconds` | Use a positive JSON integer. Numeric forms such as `60.0` are normalized. |
+| Trace identifiers | Request/header correlation values are preserved for dispatch. Application logs use allowlisted identifiers. |
 
 Request identifiers support tracing. Check uncertain send outcomes before retrying.
 
@@ -138,7 +129,7 @@ Guided setup supplies these values. For local or manual deployment, start with
 | Setting | Purpose |
 | --- | --- |
 | `AzureWebJobsStorage` | Local host storage. The sample value `UseDevelopmentStorage=true` requires Azurite. In Azure, setup configures identity-based storage. |
-| `FUNCTIONS_WORKER_RUNTIME` | `node`, `python`, or `dotnet-isolated` for local hosting and EP1. FC1 uses `functionAppConfig.runtime`. |
+| `FUNCTIONS_WORKER_RUNTIME` | `node` for local hosting and EP1. FC1 uses `functionAppConfig.runtime`. |
 | `EPP_DECRYPTION_KEY_PEM` | Local test PEM/base64 PEM, or a versioned Key Vault reference in Azure |
 | `EPP_ENCRYPTION_KEY_ID` | Optional expected JWE key ID for the advisory check |
 | `EPP_PROVIDER_NAME` | Registered adapter ID: bundled `infobip`, `soprano`, `telesign`, or a provider-fork adapter |
@@ -183,7 +174,7 @@ placeholders and never obtains credential values. Customers upload real enabled 
 after deployment. No outbound OAuth identity is created for this mode.
 
 Additional provider-specific non-secret settings come from
-[`deployment.environmentVariables`](docs/Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md#appendix-b-additional-non-secret-settings).
+[`deployment.environmentVariables`](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/docs/Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md#appendix-b-additional-non-secret-settings).
 These supplement, but cannot override, shared runtime or authentication settings.
 
 ### Local settings and Azure settings
@@ -273,7 +264,7 @@ after changes.
 
 ## Extend the sample
 
-Use the existing provider interfaces and follow the [Telephony provider guide (BYOT)](docs/Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md).
+Use the existing provider interfaces and follow the [Telephony provider guide (BYOT)](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/docs/Telephony%20provider%20guide-%20Bring%20Your%20Own%20Telephony%20%28BYOT%29.md).
 For another runtime, implement the [HTTP contract](docs/CONTRACT.md) and
 [log schema](docs/LOGGING.md), add matching tests, and integrate with
 [CI](.github/workflows/ci.yml).
