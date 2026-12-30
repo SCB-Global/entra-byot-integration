@@ -54,7 +54,7 @@ Complete the prompts:
 | Tenant and subscription | Select the customer environment prepared in Step 1. |
 | Application | Choose **Create a new application** and accept **EPP Application** or enter your own name. For a rerun, select the existing application. |
 | Azure region | Choose an available region that meets your organization's requirements. EU tenants receive EU Data Boundary recommendations. |
-| Provider | Enter **Infobip**, **Soprano**, or **Telesign**. |
+| Provider | Enter **Infobip**, **SCB**, **Soprano**, or **Telesign**. |
 | Hosting plan | **FC1** is the default and can scale to zero. **EP1** maintains paid warm capacity. See [plan details](../setup/docs/README.md#service-plan-selection). |
 | Resource prefix | Use 2-8 lowercase letters or digits, starting with a letter. The default is `epp`. |
 

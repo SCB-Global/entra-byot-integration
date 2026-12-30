@@ -103,7 +103,7 @@ Review it, then run:
 1. Select the customer tenant and subscription.
 2. Choose **Create a new application**. For a rerun, select the existing application or enter its client ID.
 3. Choose an Azure region. Setup detects the tenant's EU or Global provider route.
-4. Enter or confirm the provider name: **Infobip**, **Soprano**, or **Telesign**.
+4. Enter or confirm the provider name: **Infobip**, **SCB**, **Soprano**, or **Telesign**.
 5. Choose the hosting plan and resource prefix. JavaScript is the default runtime; use
    `-Language csharp` or `-Language python` to change it.
 6. Review [certificate handling](#encryption-certificate-selection) if the app has existing keys.

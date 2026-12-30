@@ -1,0 +1,28 @@
+{
+  "deployment": {
+    "enabled": true,
+    "providerName": "SCB",
+    "tenantId": "1cd57418-25f0-4cc7-9650-d531201ffbe4",
+    "languages": ["javascript"],
+    "supportedEndpointRegions": ["global", "eu"],
+    "authentication": {
+      "mode": "oauth"
+    },
+    "routes": {
+      "global": {
+        "smsEndpoint": "https://smsv2-messagingservice.dev.r1.scb-global.com/api/messaging/otp/send",
+        "appId": "fcce2082-c4d6-4f05-bf5a-a95594a85bf8",
+        "scope": "api://fcce2082-c4d6-4f05-bf5a-a95594a85bf8/.default",
+        "timeoutMilliseconds": 2500,
+        "retryIntervalSeconds": 30
+      },
+      "eu": {
+        "smsEndpoint": "https://smsv2-messagingservice.dev.r1.scb-global.com/api/messaging/otp/send",
+        "appId": "fcce2082-c4d6-4f05-bf5a-a95594a85bf8",
+        "scope": "api://fcce2082-c4d6-4f05-bf5a-a95594a85bf8/.default",
+        "timeoutMilliseconds": 2500,
+        "retryIntervalSeconds": 30
+      }
+    }
+  }
+}
